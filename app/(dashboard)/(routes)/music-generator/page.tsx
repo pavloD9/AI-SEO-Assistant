@@ -12,18 +12,15 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import axios from 'axios';
-import OpenAI  from 'openai';
 import Empty from '@/components/empty';
 import Loader from '@/components/loader';
-import { cn } from '@/lib/utils';
-
 
 
 const MusicSoundPage = () => {
   
   const router = useRouter();
 
-  const [music, setMusic] = useState<string[]>([]);
+  const [music, setMusic] = useState<string>();
 
   const form=useForm<z.infer<typeof musicFormSchema>> ({
     resolver: zodResolver(musicFormSchema),
@@ -38,7 +35,7 @@ const onSubmit = async (formData: z.infer<typeof musicFormSchema>) => {
       try {
       setMusic(undefined);
         
-        const response = await axios.post("/api/music-generator", values);
+        const response = await axios.post("/api/music-generator", formData);
         setMusic(response.data.audio);
         form.reset();
       } catch (error: any) {
@@ -87,9 +84,13 @@ const onSubmit = async (formData: z.infer<typeof musicFormSchema>) => {
         {music && !isLoading &&(
           <Empty label='No music or sound generated'/>
         )}
-          <div className='flex flex-col-reverse gap-y-4 '>
-            Music will be here
-          </div>
+          {
+            music && (
+              <audio controls className='w-full mt-8'>
+                <source src={music} type="audio/mp3" />
+              </audio>
+            )
+          }
       </div>
     </div>
   )
